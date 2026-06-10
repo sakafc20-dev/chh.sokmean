@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gold Price Calculator — Live Spot Prices</title>
+<meta name="description" content="Calculate the value of your gold today by karat, weight, and unit using live spot prices." />
+<style>
+  :root{
+    --bg:#faf7ef; --fg:#2b2418; --muted:#7a6f5c; --card:#ffffff;
+    --border:#e8dfc8; --accent:#f3e6c0; --primary:#d4af37;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg);color:var(--fg);line-height:1.5}
+  .wrap{max-width:720px;margin:0 auto;padding:48px 16px}
+  header{text-align:center;margin-bottom:32px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;
+        border:1px solid var(--border);border-radius:999px;background:var(--card);
+        font-size:12px;color:var(--muted)}
+  .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary)}
+  h1{font-size:40px;margin:16px 0 8px;letter-spacing:-0.02em}
+  header p{color:var(--muted);margin:0}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+        overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+  .stat{background:var(--card);padding:18px}
+  .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .stat .v{font-size:22px;font-weight:600;margin-top:4px}
+  .stat button{background:none;border:0;padding:0;font-size:12px;color:var(--fg);
+               text-decoration:underline;cursor:pointer;margin-top:4px}
+  .body{padding:24px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  label{display:block;font-size:13px;font-weight:500;margin-bottom:6px}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--border);
+               background:var(--card);border-radius:8px;font-size:14px;color:var(--fg)}
+  input:focus,select:focus{outline:2px solid var(--primary);outline-offset:-1px}
+  .result{margin-top:20px;padding:28px;text-align:center;border-radius:var(--radius);
+          background:linear-gradient(135deg,var(--accent),#e9c97a)}
+  .result .k{font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:#5a4a20}
+  .result .v{font-size:44px;font-weight:700;margin:8px 0 4px;letter-spacing:-0.02em}
+  .result .s{font-size:13px;color:#5a4a20}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{padding:6px 12px;border:1px solid var(--border);background:var(--card);
+        border-radius:999px;font-size:13px;cursor:pointer}
+  .chip:hover{background:var(--accent)}
+  footer{margin-top:24px;text-align:center;font-size:12px;color:var(--muted)}
+  @media (max-width:560px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <span class="pill">Live spot price</span>
+    <h1>Gold Price Calculator</h1>
+    <p>Value your gold today by karat, weight, and currency.</p>
+  </header>
+  <section class="card">
+    <div class="stats">
+      <div class="stat"><div class="k">Spot / oz</div><div class="v" id="spot">…</div></div>
+      <div class="stat"><div class="k" id="kLabel">22K / gram</div><div class="v" id="perGram">…</div></div>
+      <div class="stat"><div class="k">Updated</div><div class="v" id="updated" style="font-size:13px;color:var(--muted)">—</div>
+        <button id="refresh">Refresh</button></div>
+    </div>
+    <div class="body">
+      <div class="grid">
+        <div><label>Weight</label><input id="weight" type="number" min="0" value="10" /></div>
+        <div><label>Unit</label>
+          <select id="unit">
+            <option value="1">Gram</option>
+            <option value="31.1035">Ounce (troy)</option>
+            <option value="11.6638">Tola</option>
+            <option value="1000">Kilogram</option>
+          </select>
+        </div>
+        <div><label>Purity (Karat)</label>
+          <select id="karat">
+            <option value="0.999">24K (99.9%)</option>
+            <option value="0.916" selected>22K (91.6%)</option>
+            <option value="0.875">21K (87.5%)</option>
+            <option value="0.75">18K (75.0%)</option>
+            <option value="0.585">14K (58.5%)</option>
+            <option value="0.417">10K (41.7%)</option>
+          </select>
+        </div>
+        <div><label>Currency</label>
+          <select id="currency">
+            <option>USD</option><option>EUR</option><option>GBP</option>
+            <option>INR</option><option>AED</option>
+          </select>
+        </div>
+      </div>
+      <div class="result">
+        <div class="k">Estimated value</div>
+        <div class="v" id="total">—</div>
+        <div class="s" id="summary"></div>
+      </div>
+      <div class="chips">
+        <button class="chip" data-g="1">1g</button>
+        <button class="chip" data-g="5">5g</button>
+        <button class="chip" data-g="10">10g</button>
+        <button class="chip" data-g="50">50g</button>
+        <button class="chip" data-g="100">100g</button>
+      </div>
+    </div>
+  </section>
+  <footer>Prices are indicative and exclude dealer premiums, taxes, or making charges.</footer>
+</main>
+<script>
+  const FALLBACK = { USD:2380, EUR:2180, GBP:1870, INR:198000, AED:8740 };
+  const $ = (id) => document.getElementById(id);
+  let spot = FALLBACK.USD;
+  const karatLabels = { "0.999":"24K", "0.916":"22K", "0.875":"21K",
+                        "0.75":"18K", "0.585":"14K", "0.417":"10K" };
+  function fmt(n){
+    return new Intl.NumberFormat(undefined,{style:"currency",
+      currency:$("currency").value,maximumFractionDigits:2}).format(n);
+  }
+  async function loadSpot(){
+    const cur = $("currency").value;
+    $("spot").textContent = "…";
+    try{
+      const r = await fetch(`/api/gold?currency=${cur}`);
+      const d = await r.json();
+      if(!r.ok || !d.pricePerOunce) throw 0;
+      spot = Number(d.pricePerOunce);
+      $("updated").textContent = new Date().toLocaleString();
+    }catch{
+      spot = FALLBACK[cur] ?? FALLBACK.USD;
+      $("updated").textContent = "estimate";
+    }
+    render();
+  }
+  function render(){
+    const w = parseFloat($("weight").value) || 0;
+    const unit = parseFloat($("unit").value);
+    const purity = parseFloat($("karat").value);
+    const grams = w * unit;
+    const perGram = (spot / 31.1035) * purity;
+    const total = grams * perGram;
+    $("spot").textContent = fmt(spot);
+    $("perGram").textContent = fmt(perGram);
+    $("kLabel").textContent = karatLabels[$("karat").value] + " / gram";
+    $("total").textContent = fmt(total);
+    $("summary").textContent =
+      `${w} ${$("unit").selectedOptions[0].text.toLowerCase()} · ${$("karat").selectedOptions[0].text}`;
+  }
+  ["weight","unit","karat"].forEach(id => $(id).addEventListener("input", render));
+  $("currency").addEventListener("change", loadSpot);
+  $("refresh").addEventListener("click", loadSpot);
+  document.querySelectorAll(".chip").forEach(c =>
+    c.addEventListener("click", () => { $("unit").value="1"; $("weight").value=c.dataset.g; render(); }));
+  loadSpot();
+</script>
+</body>
+</html>
